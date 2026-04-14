@@ -164,8 +164,8 @@ def fetch_remoteok():
     """Fetch remote DevOps/SRE jobs from RemoteOK public API."""
     jobs = []
     seen = set()
-    today    = date.today()
-    week_ago = today - timedelta(days=7)
+    today     = date.today()
+    yesterday = today - timedelta(days=1)
 
     for tag, url in [("devops", SOURCES["remoteok_devops"]), ("sre", SOURCES["remoteok_sre"])]:
         try:
@@ -195,7 +195,7 @@ def fetch_remoteok():
                     except Exception:
                         pass
 
-                if posted_date and posted_date < week_ago:
+                if posted_date and posted_date < yesterday:
                     continue
 
                 jobs.append({
@@ -211,8 +211,8 @@ def fetch_remoteok():
 def fetch_weworkremotely():
     """Fetch remote DevOps/SRE jobs from We Work Remotely RSS feed."""
     jobs = []
-    today    = date.today()
-    week_ago = today - timedelta(days=7)
+    today     = date.today()
+    yesterday = today - timedelta(days=1)
     try:
         resp = requests.get(SOURCES["wwr"], headers=HEADERS, timeout=20)
         resp.raise_for_status()
@@ -240,7 +240,7 @@ def fetch_weworkremotely():
             if pubdate_el is not None and pubdate_el.text:
                 posted_date = parse_posted_date(pubdate_el.text.strip())
 
-            if posted_date and posted_date < week_ago:
+            if posted_date and posted_date < yesterday:
                 continue
 
             jobs.append({
@@ -352,7 +352,7 @@ def build_email(all_jobs):
             <tr>
               <td style="background:#0066cc;padding:28px 32px;">
                 <h1 style="margin:0;color:#fff;font-size:22px;">🖥️ Tech Jobs – Kenya & Remote</h1>
-                <p style="margin:6px 0 0;color:#cce0ff;font-size:14px;">{today_str} · Kenya: last 24hrs · Remote: last 7 days · {total} total jobs</p>
+                <p style="margin:6px 0 0;color:#cce0ff;font-size:14px;">{today_str} · Last 24 hours · {total} total jobs</p>
               </td>
             </tr>
 
